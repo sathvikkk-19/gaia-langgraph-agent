@@ -66,6 +66,30 @@
         of completeness or accuracy. Always verify critical calculations or factual claims before relying
         on them in production workflows.
       </p>
+
+      <h2>4. Types of Questions You Can Ask</h2>
+      <p>
+        This multi-agent workbench routes your prompt across specialized tools depending on what the task requires:
+      </p>
+      <ul>
+        <li>
+          <strong>Math, Logic, and Date Calculations:</strong> Prime sums, business-day differences,
+          statistical summaries, and programmatic verification via <code>python_sandbox</code>.
+        </li>
+        <li>
+          <strong>Multi-Hop Web &amp; Fact Research:</strong> Current facts, Wikipedia lookups, and live
+          webpage reading via <code>web_search</code>, <code>wikipedia_lookup</code>, and <code>fetch_webpage</code>.
+        </li>
+        <li>
+          <strong>File &amp; Multimodal Analysis:</strong> Attach <code>.csv</code>, <code>.xlsx</code>,
+          <code>.pdf</code>, <code>.json</code>, <code>.py</code>, image (<code>.png</code>/<code>.jpg</code>),
+          or audio (<code>.mp3</code>/<code>.wav</code>) files for inspection and calculation.
+        </li>
+        <li>
+          <strong>Local RAG Queries:</strong> Index your own PDFs, notes, or code in the
+          <strong>Knowledge Base</strong> dialog and ask questions grounded in your uploaded documents.
+        </li>
+      </ul>
     </article>
   </main>
 

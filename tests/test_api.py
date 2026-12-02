@@ -15,6 +15,8 @@ def test_index_and_health_endpoints() -> None:
     assert "LangGraph Task Solver" in home.text
     assert "live-timer" in home.text
     assert "loading-spinner" in home.text
+    assert "github.com" not in home.text
+    assert "Visit <a href=\"/terms\">Terms and Conditions</a> to learn more about the types of questions you can ask." in home.text
 
     health = client.get("/api/health")
     assert health.status_code == 200

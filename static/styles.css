@@ -1001,6 +1001,86 @@
       gap: 0.4rem;
     }
   }
+
+  .info-banner {
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border);
+    padding-block: 0.45rem;
+    padding-inline: 1.25rem;
+  }
+
+  .info-banner-inner {
+    max-width: 1400px;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    overflow: hidden;
+  }
+
+  .info-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+    border-radius: 0.3rem;
+    background: var(--brand);
+    color: var(--brand-contrast);
+    flex-shrink: 0;
+  }
+
+  .ticker-viewport {
+    overflow: hidden;
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    gap: 0;
+    animation: ticker-scroll 22s linear infinite;
+
+    .info-banner:hover &,
+    .info-banner:focus-within & {
+      animation-play-state: paused;
+    }
+  }
+
+  .ticker-item {
+    white-space: nowrap;
+    padding-inline-end: 3.5rem;
+    font-size: 0.84rem;
+    color: var(--text);
+
+    a {
+      color: var(--brand);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track {
+      animation: none;
+      width: auto;
+    }
+    .ticker-item {
+      white-space: normal;
+    }
+    .ticker-duplicate {
+      display: none;
+    }
+  }
+}
+
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @keyframes progress-spin {
