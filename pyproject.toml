@@ -1,0 +1,10 @@
+[project]
+name = "gaia-langgraph-agent"
+version = "0.1.0"
+description = "Mini-GAIA LangGraph Multi-Agent Task Solver with Hugging Face RAG and Eval Harness"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
