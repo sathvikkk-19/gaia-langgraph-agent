@@ -15,6 +15,9 @@
   <title>LangGraph Task Solver | Mini-GAIA Workbench</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -32,7 +35,7 @@
           </svg>
         </span>
         <div>
-          <h1>LangGraph Task Solver</h1>
+          <h1 class="brand-title">LangGraph Task <em class="serif-accent">Solver</em></h1>
           <p class="subtitle">Mini-GAIA Agent Workbench: Gemini, Hugging Face RAG, SQLite</p>
         </div>
       </div>
@@ -101,19 +104,48 @@
 
         <div class="preset-grid" aria-label="Sample prompts">
           <button type="button" class="preset-card" data-prompt="What is the exact sum of all prime numbers strictly less than 100?">
-            <span class="preset-title">Primes &lt; 100</span>
+            <span class="preset-head">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+              <span class="preset-title">Primes &lt; 100</span>
+            </span>
             <span class="preset-sub">Python sandbox</span>
           </button>
           <button type="button" class="preset-card" data-prompt="In what year was the creator of Python born, and what is the square of that year?">
-            <span class="preset-title">Multi-Hop Wiki</span>
+            <span class="preset-head">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              <span class="preset-title">Multi-Hop Wiki</span>
+            </span>
             <span class="preset-sub">Wikipedia + Math</span>
           </button>
           <button type="button" class="preset-card" data-prompt="How many days are there between 2024-01-15 and 2025-03-01 (exclusive of start date, inclusive of end date)?">
-            <span class="preset-title">Date Calculation</span>
+            <span class="preset-head">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span class="preset-title">Date Calculation</span>
+            </span>
             <span class="preset-sub">Exact date math</span>
           </button>
           <button type="button" class="preset-card" data-prompt="Search my indexed local documents and summarize the main technical architecture.">
-            <span class="preset-title">Query Local RAG</span>
+            <span class="preset-head">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+              <span class="preset-title">Query Local RAG</span>
+            </span>
             <span class="preset-sub">HF + FAISS index</span>
           </button>
         </div>
