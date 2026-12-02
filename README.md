@@ -24,7 +24,7 @@ flowchart LR
   - `python_sandbox` (isolated subprocess with AST auto-print and 8s timeout)
   - `inspect_local_file` (CSV/Excel via Pandas, PDF via `pypdf`, plus Gemini multimodal inspection for images/audio/scanned PDFs)
   - `semantic_doc_search` (FAISS + Hugging Face embeddings)
-- **Localhost Gradio UI:** Streams live node-by-node agent execution traces on `http://127.0.0.1:7860`, includes a RAG Knowledge Base tab, and lets you load random public GAIA Level 1 questions.
+- **Modern FastAPI + SSE Web UI (`server.py`):** Streams real-time LangGraph node transitions (`Planner → Executor ↔ Tools → Verifier`) over Server-Sent Events to a custom HTML/CSS/JS dashboard on `http://127.0.0.1:7860`, complete with a live pipeline visualizer, file dropzone, RAG modal, and light/dark mode. *(Gradio fallback UI also included in `app.py`.)*
 - **Automated Benchmark Runner (`eval.py`):** Evaluates the agent on `benchmarks/sample_tasks.json` or live public GAIA Level 1 questions and records strict/normalized accuracy, tool calls, and latency.
 
 ## Setup (Localhost, $0)
@@ -51,11 +51,11 @@ flowchart LR
    pytest -v
    ```
 
-4. **Launch the localhost UI**
+4. **Launch the localhost FastAPI web UI**
    ```bash
-   python app.py
+   python server.py
    ```
-   Open `http://127.0.0.1:7860` in your browser.
+   Open `http://127.0.0.1:7860` in your browser. *(Or run `python app.py` for the Gradio UI.)*
 
 5. **Run the automated evaluation harness**
    ```bash

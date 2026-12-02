@@ -248,14 +248,14 @@ def _format_node_event(node_name: str, payload: dict[str, Any]) -> tuple[str, li
     return f"### {node_name}", tools_used
 
 
-def stream_task(
+def stream_task_events(
     question: str,
     attached_file: str | None = None,
     exact_mode: bool = True,
     thread_id: str | None = None,
     graph=None,
-) -> Generator[tuple[str, str, AgentRunResult | None], None, None]:
-    """Stream intermediate `(trace_markdown, current_answer, final_result)` updates."""
+) -> Generator[dict[str, Any], None, None]:
+    """Yield structured LangGraph node events for SSE / UI streaming."""
     compiled = graph or build_agent_graph()
     tid = thread_id or f"run-{uuid.uuid4().hex[:10]}"
     config = {"configurable": {"thread_id": tid}}
@@ -280,17 +280,45 @@ def stream_task(
         for node_name, payload in event.items():
             if not isinstance(payload, dict):
                 continue
+
+            structured_payload: dict[str, Any] = {"node": node_name}
             if node_name == "planner":
                 plan_text = payload.get("plan", plan_text)
+                structured_payload["plan"] = plan_text
             elif node_name == "executor":
                 steps = payload.get("step_count", steps)
+                structured_payload["step_count"] = steps
+                msgs = payload.get("messages", [])
+                if msgs and isinstance(msgs[-1], AIMessage):
+                    ai_msg = msgs[-1]
+                    if ai_msg.tool_calls:
+                        structured_payload["kind"] = "tool_calls"
+                        structured_payload["calls"] = [
+                            {"name": tc.get("name", "tool"), "args": tc.get("args", {})}
+                            for tc in ai_msg.tool_calls
+                        ]
+                    else:
+                        structured_payload["kind"] = "draft"
+                        structured_payload["draft"] = _extract_text(ai_msg.content)
+            elif node_name == "tools":
+                outputs = []
+                for msg in payload.get("messages", []):
+                    if isinstance(msg, ToolMessage):
+                        outputs.append(
+                            {"name": msg.name, "output": _extract_text(msg.content)[:1200]}
+                        )
+                structured_payload["outputs"] = outputs
             elif node_name == "verifier":
                 final_answer = payload.get("final_answer", final_answer)
+                structured_payload["final_answer"] = final_answer
 
             section, used = _format_node_event(node_name, payload)
             tool_calls.extend(used)
             trace_sections.append(section)
-            yield "\n\n".join(trace_sections), final_answer, None
+            structured_payload["trace_markdown"] = "\n\n".join(trace_sections)
+            structured_payload["tool_calls_total"] = list(tool_calls)
+            structured_payload["steps_total"] = steps
+            yield {"event": "node_update", "data": structured_payload}
 
     latency = round(time.perf_counter() - start, 2)
     result = AgentRunResult(
@@ -302,7 +330,53 @@ def stream_task(
         thread_id=tid,
         trace_log="\n\n".join(trace_sections),
     )
-    yield result.trace_log, result.answer, result
+    yield {
+        "event": "complete",
+        "data": {
+            "answer": result.answer,
+            "plan": result.plan,
+            "tool_calls": result.tool_calls,
+            "steps": result.steps,
+            "latency_sec": result.latency_sec,
+            "thread_id": result.thread_id,
+            "trace_log": result.trace_log,
+        },
+    }
+
+
+def stream_task(
+    question: str,
+    attached_file: str | None = None,
+    exact_mode: bool = True,
+    thread_id: str | None = None,
+    graph=None,
+) -> Generator[tuple[str, str, AgentRunResult | None], None, None]:
+    """Stream intermediate `(trace_markdown, current_answer, final_result)` updates."""
+    current_answer = ""
+    for item in stream_task_events(
+        question=question,
+        attached_file=attached_file,
+        exact_mode=exact_mode,
+        thread_id=thread_id,
+        graph=graph,
+    ):
+        if item["event"] == "node_update":
+            data = item["data"]
+            if "final_answer" in data:
+                current_answer = data["final_answer"]
+            yield data["trace_markdown"], current_answer, None
+        elif item["event"] == "complete":
+            d = item["data"]
+            res = AgentRunResult(
+                answer=d["answer"],
+                plan=d["plan"],
+                tool_calls=d["tool_calls"],
+                steps=d["steps"],
+                latency_sec=d["latency_sec"],
+                thread_id=d["thread_id"],
+                trace_log=d["trace_log"],
+            )
+            yield res.trace_log, res.answer, res
 
 
 def solve_task(

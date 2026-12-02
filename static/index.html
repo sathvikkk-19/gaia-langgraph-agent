@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <title>LangGraph Multi-Agent Task Solver | Mini-GAIA</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">LG</span>
+        <div>
+          <h1>LangGraph Multi-Agent Task Solver</h1>
+          <p class="subtitle">Mini-GAIA Orchestrator &bull; Gemini + Hugging Face RAG + SQLite</p>
+        </div>
+      </div>
+
+      <nav class="topbar-actions" aria-label="Workspace tools">
+        <span id="model-pill" class="status-pill">Checking model...</span>
+        <button id="open-rag-btn" type="button" class="btn secondary">
+          Knowledge Base (RAG)
+        </button>
+        <button id="theme-toggle-btn" type="button" class="btn ghost" aria-label="Toggle color theme">
+          <span class="theme-label-dark">Light mode</span>
+          <span class="theme-label-light">Dark mode</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container" tabindex="-1">
+    <section class="pipeline-card card" aria-labelledby="pipeline-heading">
+      <div class="section-head">
+        <h2 id="pipeline-heading">Live LangGraph Execution Pipeline</h2>
+        <div class="telemetry-row" aria-live="polite">
+          <span class="metric-chip">Steps: <strong id="metric-steps">0</strong></span>
+          <span class="metric-chip">Tools: <strong id="metric-tools">0</strong></span>
+          <span class="metric-chip">Latency: <strong id="metric-latency">--</strong></span>
+        </div>
+      </div>
+
+      <ol class="pipeline-track" aria-label="Agent graph nodes">
+        <li id="node-planner" class="pipeline-node" data-state="idle">
+          <span class="node-step">1</span>
+          <div class="node-info">
+            <span class="node-title">Planner</span>
+            <span class="node-desc">Pydantic TaskPlan</span>
+          </div>
+          <span class="node-badge">Idle</span>
+        </li>
+        <li class="pipeline-arrow" aria-hidden="true">&rarr;</li>
+        <li id="node-executor" class="pipeline-node" data-state="idle">
+          <span class="node-step">2</span>
+          <div class="node-info">
+            <span class="node-title">Executor</span>
+            <span class="node-desc">Gemini Tool Loop</span>
+          </div>
+          <span class="node-badge">Idle</span>
+        </li>
+        <li class="pipeline-arrow" aria-hidden="true">&rlarr;</li>
+        <li id="node-tools" class="pipeline-node" data-state="idle">
+          <span class="node-step">3</span>
+          <div class="node-info">
+            <span class="node-title">Tools</span>
+            <span class="node-desc">Search / Sandbox / RAG</span>
+          </div>
+          <span class="node-badge">Idle</span>
+        </li>
+        <li class="pipeline-arrow" aria-hidden="true">&rarr;</li>
+        <li id="node-verifier" class="pipeline-node" data-state="idle">
+          <span class="node-step">4</span>
+          <div class="node-info">
+            <span class="node-title">Verifier</span>
+            <span class="node-desc">Exact-Match Extractor</span>
+          </div>
+          <span class="node-badge">Idle</span>
+        </li>
+      </ol>
+
+      <div class="tool-pills" aria-label="Available agent tools">
+        <span class="tool-pill" data-tool="web_search">web_search</span>
+        <span class="tool-pill" data-tool="fetch_webpage">fetch_webpage</span>
+        <span class="tool-pill" data-tool="wikipedia_lookup">wikipedia_lookup</span>
+        <span class="tool-pill" data-tool="semantic_doc_search">semantic_doc_search</span>
+        <span class="tool-pill" data-tool="python_sandbox">python_sandbox</span>
+        <span class="tool-pill" data-tool="inspect_local_file">inspect_local_file</span>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="card composer-card" aria-labelledby="composer-heading">
+        <h2 id="composer-heading">Task Input</h2>
+
+        <div class="preset-group" aria-label="Sample prompts">
+          <span class="preset-label">Try a preset:</span>
+          <button type="button" class="chip-btn" data-prompt="What is the exact sum of all prime numbers strictly less than 100?">
+            Primes &lt; 100
+          </button>
+          <button type="button" class="chip-btn" data-prompt="In what year was the creator of Python born, and what is the square of that year?">
+            Multi-Hop Wiki
+          </button>
+          <button type="button" class="chip-btn" data-prompt="How many days are there between 2024-01-15 and 2025-03-01 (exclusive of start date, inclusive of end date)?">
+            Date Math
+          </button>
+          <button type="button" class="chip-btn" data-prompt="Search my indexed local documents and summarize the main technical architecture.">
+            Query Local RAG
+          </button>
+        </div>
+
+        <form id="solve-form" class="solve-form">
+          <div class="field">
+            <label for="question-input">Question or Multi-Step Task</label>
+            <span id="question-hint" class="field-hint">
+              Press Ctrl+Enter to run. Attach a CSV, Excel, PDF, Image, or Audio file if needed.
+            </span>
+            <textarea
+              id="question-input"
+              name="question"
+              rows="5"
+              required
+              aria-describedby="question-hint"
+              placeholder="Ask a multi-step research, math, web, or document question..."
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label for="file-input">Optional Task File</label>
+            <div id="dropzone" class="dropzone">
+              <input
+                id="file-input"
+                name="file"
+                type="file"
+                accept=".csv,.xlsx,.xls,.pdf,.txt,.md,.py,.json,.png,.jpg,.jpeg,.webp,.mp3,.wav,.ogg,.m4a"
+              >
+              <div id="attached-badge" class="attached-badge" hidden>
+                <span id="attached-name"></span>
+                <button id="clear-file-btn" type="button" class="btn-inline" aria-label="Remove attached file">
+                  Remove
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="options-row">
+            <label class="checkbox-label">
+              <input id="exact-mode-input" type="checkbox" checked>
+              <span>GAIA Exact-Answer Mode</span>
+            </label>
+
+            <div class="thread-field">
+              <label for="thread-id-input">SQLite Thread ID</label>
+              <input id="thread-id-input" type="text" value="web-session-1">
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button id="run-btn" type="submit" class="btn primary">
+              Run Agent
+            </button>
+            <button id="gaia-random-btn" type="button" class="btn secondary">
+              Load Random GAIA Level 1
+            </button>
+          </div>
+        </form>
+
+        <section class="eval-mini" aria-labelledby="eval-heading">
+          <div class="eval-head">
+            <h3 id="eval-heading">Latest Saved Benchmark</h3>
+            <span id="eval-source-badge" class="muted-text">No run loaded</span>
+          </div>
+          <div id="eval-stats" class="eval-stats">
+            <span class="muted-text">Run <code>python eval.py --source local</code> to record benchmark scores.</span>
+          </div>
+        </section>
+      </section>
+
+      <section class="card output-card" aria-labelledby="output-heading">
+        <div class="section-head">
+          <h2 id="output-heading">Final Answer &amp; Live Trace</h2>
+          <span id="run-status" class="run-status" aria-live="polite">Ready</span>
+        </div>
+
+        <div class="answer-box">
+          <div class="answer-head">
+            <span class="answer-label">Final Answer</span>
+            <button id="copy-answer-btn" type="button" class="btn-inline" disabled>
+              Copy
+            </button>
+          </div>
+          <pre id="final-answer" role="region" aria-label="Final answer output" tabindex="0">Waiting for task execution...</pre>
+        </div>
+
+        <div class="trace-header">
+          <h3>Execution Timeline</h3>
+          <span id="thread-badge" class="muted-text">Thread: web-session-1</span>
+        </div>
+        <div id="trace-feed" class="trace-feed" aria-live="polite">
+          <p class="empty-trace">Node updates, tool arguments, and outputs will stream here in real time.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="rag-dialog" closedby="any" aria-labelledby="rag-dialog-title">
+    <div class="dialog-head">
+      <h1 id="rag-dialog-title">Local RAG Knowledge Base (HF + FAISS)</h1>
+      <form method="dialog">
+        <button type="submit" class="btn ghost" value="close" aria-label="Close knowledge base dialog">
+          Close
+        </button>
+      </form>
+    </div>
+    <p class="field-hint">
+      Upload PDF, Markdown, TXT, CSV, or Python files. Chunks are embedded locally using Hugging Face
+      <code>BAAI/bge-small-en-v1.5</code> and stored in FAISS for <code>semantic_doc_search</code>.
+    </p>
+    <form id="rag-form" class="rag-form">
+      <div class="field">
+        <label for="rag-files-input">Documents to Index</label>
+        <input id="rag-files-input" type="file" multiple accept=".pdf,.txt,.md,.csv,.py,.json">
+      </div>
+      <div class="actions-row">
+        <button id="rag-index-btn" type="submit" class="btn primary">Index Documents</button>
+        <button id="rag-clear-btn" type="button" class="btn secondary">Clear Index</button>
+      </div>
+      <p id="rag-status" class="rag-status" aria-live="polite">No indexing action run yet.</p>
+    </form>
+  </dialog>
+
+  <footer class="footer">
+    <p>Localhost Deployment &bull; LangGraph + Google Gemini + Hugging Face + FAISS + SQLite</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
