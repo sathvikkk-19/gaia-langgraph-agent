@@ -1,0 +1,32 @@
+[
+  {
+    "task_id": "sample-math-01",
+    "category": "python_sandbox",
+    "question": "What is the exact sum of all prime numbers strictly less than 50?",
+    "expected_answer": "328"
+  },
+  {
+    "task_id": "sample-date-02",
+    "category": "python_sandbox",
+    "question": "How many days are there between 2024-01-15 and 2025-03-01 (exclusive of start date, inclusive of end date)?",
+    "expected_answer": "411"
+  },
+  {
+    "task_id": "sample-wiki-03",
+    "category": "wikipedia_lookup",
+    "question": "In what year was the Python programming language first released?",
+    "expected_answer": "1991"
+  },
+  {
+    "task_id": "sample-wiki-04",
+    "category": "wikipedia_lookup",
+    "question": "Who wrote the 2017 paper 'Attention Is All You Need' as the first-listed author?",
+    "expected_answer": "Ashish Vaswani"
+  },
+  {
+    "task_id": "sample-multihop-05",
+    "category": "web_and_python",
+    "question": "What is the cube of the atomic number of Carbon?",
+    "expected_answer": "216"
+  }
+]
