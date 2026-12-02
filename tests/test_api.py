@@ -12,7 +12,9 @@ def test_index_and_health_endpoints() -> None:
 
     home = client.get("/")
     assert home.status_code == 200
-    assert "LangGraph Multi-Agent Task Solver" in home.text
+    assert "LangGraph Task Solver" in home.text
+    assert "live-timer" in home.text
+    assert "loading-spinner" in home.text
 
     health = client.get("/api/health")
     assert health.status_code == 200

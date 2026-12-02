@@ -4,6 +4,7 @@ const PIPELINE_NODES = ["planner", "executor", "tools", "verifier"];
 
 const els = {
   modelPill: document.getElementById("model-pill"),
+  modelDot: document.getElementById("model-dot"),
   themeToggleBtn: document.getElementById("theme-toggle-btn"),
   openRagBtn: document.getElementById("open-rag-btn"),
   ragDialog: document.getElementById("rag-dialog"),
@@ -24,7 +25,9 @@ const els = {
   runBtn: document.getElementById("run-btn"),
   gaiaRandomBtn: document.getElementById("gaia-random-btn"),
 
+  liveActivity: document.getElementById("live-activity"),
   runStatus: document.getElementById("run-status"),
+  liveTimer: document.getElementById("live-timer"),
   finalAnswer: document.getElementById("final-answer"),
   copyAnswerBtn: document.getElementById("copy-answer-btn"),
   traceFeed: document.getElementById("trace-feed"),
@@ -38,6 +41,34 @@ const els = {
 };
 
 let serverAttachedPath = "";
+let timerHandle = null;
+let runStartMs = 0;
+
+function startLiveTimer() {
+  stopLiveTimer();
+  runStartMs = performance.now();
+  els.liveActivity.dataset.running = "true";
+  els.liveTimer.textContent = "0.0s";
+  timerHandle = window.setInterval(() => {
+    const elapsed = (performance.now() - runStartMs) / 1000;
+    els.liveTimer.textContent = `${elapsed.toFixed(1)}s`;
+  }, 100);
+}
+
+function stopLiveTimer(finalSec) {
+  const wasRunning = timerHandle !== null;
+  if (wasRunning) {
+    clearInterval(timerHandle);
+    timerHandle = null;
+  }
+  els.liveActivity.dataset.running = "false";
+  if (typeof finalSec === "number") {
+    els.liveTimer.textContent = `${finalSec.toFixed(2)}s`;
+  } else if (wasRunning && runStartMs > 0) {
+    const elapsed = (performance.now() - runStartMs) / 1000;
+    els.liveTimer.textContent = `${elapsed.toFixed(1)}s`;
+  }
+}
 
 function setPipelineNode(name, state, badgeText) {
   const node = document.getElementById(`node-${name}`);
@@ -151,12 +182,16 @@ async function loadHealthAndEval() {
       const data = await res.json();
       const keyState = data.api_key_configured ? "Ready" : "Key Missing";
       els.modelPill.textContent = `${data.gemini_model} (${keyState})`;
+      if (!data.api_key_configured && els.modelDot) {
+        els.modelDot.style.background = "var(--warn)";
+      }
       if (els.hostBadge && data.custom_domain) {
         els.hostBadge.textContent = `Domain: ${data.custom_domain}`;
       }
     }
   } catch (_) {
     els.modelPill.textContent = "Server offline";
+    if (els.modelDot) els.modelDot.style.background = "var(--err)";
   }
 
   try {
@@ -166,17 +201,21 @@ async function loadHealthAndEval() {
     if (!data.summary) return;
     els.evalSourceBadge.textContent = `${data.source} (${data.model})`;
     els.evalStats.replaceChildren();
-    const items = [
-      `Tasks: ${data.summary.total}`,
-      `Strict Acc: ${(data.summary.strict_accuracy * 100).toFixed(0)}%`,
-      `Avg Latency: ${data.summary.avg_latency_sec}s`,
-      `Avg Tools: ${data.summary.avg_tool_calls}`,
+    const metrics = [
+      ["Tasks", String(data.summary.total)],
+      ["Strict Acc", `${(data.summary.strict_accuracy * 100).toFixed(0)}%`],
+      ["Avg Latency", `${data.summary.avg_latency_sec}s`],
+      ["Avg Tools", String(data.summary.avg_tool_calls)],
     ];
-    for (const text of items) {
-      const chip = document.createElement("span");
-      chip.className = "metric-chip";
-      chip.textContent = text;
-      els.evalStats.appendChild(chip);
+    for (const [label, value] of metrics) {
+      const card = document.createElement("div");
+      card.className = "eval-kpi";
+      const labelEl = document.createElement("span");
+      labelEl.textContent = label;
+      const valEl = document.createElement("strong");
+      valEl.textContent = value;
+      card.append(labelEl, valEl);
+      els.evalStats.appendChild(card);
     }
   } catch (_) {}
 }
@@ -229,6 +268,7 @@ function handleStreamEvent(eventName, data) {
   }
 
   if (eventName === "complete") {
+    stopLiveTimer(data.latency_sec);
     els.metricSteps.textContent = String(data.steps ?? 0);
     els.metricTools.textContent = String((data.tool_calls || []).length);
     els.metricLatency.textContent = `${data.latency_sec}s`;
@@ -239,6 +279,7 @@ function handleStreamEvent(eventName, data) {
   }
 
   if (eventName === "error") {
+    stopLiveTimer();
     els.runStatus.textContent = "Error";
     setPipelineNode("executor", "error", "Error");
     appendTraceCard("node-error", "Execution Error", data.message || "Unknown error");
@@ -255,7 +296,8 @@ async function runSolveStream(e) {
   els.finalAnswer.textContent = "Running LangGraph workflow...";
   els.copyAnswerBtn.disabled = true;
   els.runBtn.disabled = true;
-  els.runStatus.textContent = "Streaming...";
+  els.runStatus.textContent = "Running";
+  startLiveTimer();
 
   const formData = new FormData();
   formData.append("question", question);
@@ -305,12 +347,13 @@ async function runSolveStream(e) {
   } catch (err) {
     handleStreamEvent("error", { message: String(err) });
   } finally {
+    stopLiveTimer();
     els.runBtn.disabled = false;
   }
 }
 
 function wireEvents() {
-  for (const btn of document.querySelectorAll(".chip-btn")) {
+  for (const btn of document.querySelectorAll(".preset-card")) {
     btn.addEventListener("click", () => {
       els.questionInput.value = btn.dataset.prompt || "";
       els.questionInput.focus();
@@ -385,7 +428,7 @@ function wireEvents() {
     const text = els.finalAnswer.textContent || "";
     if (!text) return;
     await navigator.clipboard.writeText(text);
-    els.copyAnswerBtn.textContent = "Copied!";
+    els.copyAnswerBtn.textContent = "Copied";
     setTimeout(() => {
       els.copyAnswerBtn.textContent = "Copy";
     }, 1400);

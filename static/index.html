@@ -12,7 +12,7 @@
       }
     } catch (_) {}
   </script>
-  <title>LangGraph Multi-Agent Task Solver | Mini-GAIA</title>
+  <title>LangGraph Task Solver | Mini-GAIA Workbench</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/static/styles.css">
@@ -23,102 +23,76 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span class="brand-badge" aria-hidden="true">LG</span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="6" cy="7" r="2.5"></circle>
+            <circle cx="18" cy="7" r="2.5"></circle>
+            <circle cx="12" cy="18" r="2.5"></circle>
+            <path d="M8.5 7h7M7.2 9.2l3.6 6.6M16.8 9.2l-3.6 6.6"></path>
+          </svg>
+        </span>
         <div>
-          <h1>LangGraph Multi-Agent Task Solver</h1>
-          <p class="subtitle">Mini-GAIA Orchestrator &bull; Gemini + Hugging Face RAG + SQLite</p>
+          <h1>LangGraph Task Solver</h1>
+          <p class="subtitle">Mini-GAIA Agent Workbench: Gemini, Hugging Face RAG, SQLite</p>
         </div>
       </div>
 
-      <nav class="topbar-actions" aria-label="Workspace tools">
-        <span id="model-pill" class="status-pill">Checking model...</span>
+      <nav class="topbar-actions" aria-label="Workspace controls">
+        <div class="status-box">
+          <span id="model-dot" class="status-dot" aria-hidden="true"></span>
+          <span id="model-pill">Checking model...</span>
+        </div>
         <button id="open-rag-btn" type="button" class="btn secondary">
-          Knowledge Base (RAG)
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+            <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"></path>
+            <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"></path>
+          </svg>
+          <span>Knowledge Base</span>
         </button>
         <button id="theme-toggle-btn" type="button" class="btn ghost" aria-label="Toggle color theme">
-          <span class="theme-label-dark">Light mode</span>
-          <span class="theme-label-light">Dark mode</span>
+          <span class="theme-label-dark">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+            </svg>
+            Light
+          </span>
+          <span class="theme-label-light">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            Dark
+          </span>
         </button>
       </nav>
     </div>
   </header>
 
-  <main id="main-content" class="container" tabindex="-1">
-    <section class="pipeline-card card" aria-labelledby="pipeline-heading">
-      <div class="section-head">
-        <h2 id="pipeline-heading">Live LangGraph Execution Pipeline</h2>
-        <div class="telemetry-row" aria-live="polite">
-          <span class="metric-chip">Steps: <strong id="metric-steps">0</strong></span>
-          <span class="metric-chip">Tools: <strong id="metric-tools">0</strong></span>
-          <span class="metric-chip">Latency: <strong id="metric-latency">--</strong></span>
+  <main id="main-content" class="workbench" tabindex="-1">
+    <aside class="rail" aria-label="Task composer and benchmark summary">
+      <section class="panel" aria-labelledby="composer-heading">
+        <div class="panel-head">
+          <h2 id="composer-heading">Task Composer</h2>
+          <span class="kbd-hint">Ctrl+Enter</span>
         </div>
-      </div>
 
-      <ol class="pipeline-track" aria-label="Agent graph nodes">
-        <li id="node-planner" class="pipeline-node" data-state="idle">
-          <span class="node-step">1</span>
-          <div class="node-info">
-            <span class="node-title">Planner</span>
-            <span class="node-desc">Pydantic TaskPlan</span>
-          </div>
-          <span class="node-badge">Idle</span>
-        </li>
-        <li class="pipeline-arrow" aria-hidden="true">&rarr;</li>
-        <li id="node-executor" class="pipeline-node" data-state="idle">
-          <span class="node-step">2</span>
-          <div class="node-info">
-            <span class="node-title">Executor</span>
-            <span class="node-desc">Gemini Tool Loop</span>
-          </div>
-          <span class="node-badge">Idle</span>
-        </li>
-        <li class="pipeline-arrow" aria-hidden="true">&rlarr;</li>
-        <li id="node-tools" class="pipeline-node" data-state="idle">
-          <span class="node-step">3</span>
-          <div class="node-info">
-            <span class="node-title">Tools</span>
-            <span class="node-desc">Search / Sandbox / RAG</span>
-          </div>
-          <span class="node-badge">Idle</span>
-        </li>
-        <li class="pipeline-arrow" aria-hidden="true">&rarr;</li>
-        <li id="node-verifier" class="pipeline-node" data-state="idle">
-          <span class="node-step">4</span>
-          <div class="node-info">
-            <span class="node-title">Verifier</span>
-            <span class="node-desc">Exact-Match Extractor</span>
-          </div>
-          <span class="node-badge">Idle</span>
-        </li>
-      </ol>
-
-      <div class="tool-pills" aria-label="Available agent tools">
-        <span class="tool-pill" data-tool="web_search">web_search</span>
-        <span class="tool-pill" data-tool="fetch_webpage">fetch_webpage</span>
-        <span class="tool-pill" data-tool="wikipedia_lookup">wikipedia_lookup</span>
-        <span class="tool-pill" data-tool="semantic_doc_search">semantic_doc_search</span>
-        <span class="tool-pill" data-tool="python_sandbox">python_sandbox</span>
-        <span class="tool-pill" data-tool="inspect_local_file">inspect_local_file</span>
-      </div>
-    </section>
-
-    <div class="workspace-grid">
-      <section class="card composer-card" aria-labelledby="composer-heading">
-        <h2 id="composer-heading">Task Input</h2>
-
-        <div class="preset-group" aria-label="Sample prompts">
-          <span class="preset-label">Try a preset:</span>
-          <button type="button" class="chip-btn" data-prompt="What is the exact sum of all prime numbers strictly less than 100?">
-            Primes &lt; 100
+        <div class="preset-grid" aria-label="Sample prompts">
+          <button type="button" class="preset-card" data-prompt="What is the exact sum of all prime numbers strictly less than 100?">
+            <span class="preset-title">Primes &lt; 100</span>
+            <span class="preset-sub">Python sandbox</span>
           </button>
-          <button type="button" class="chip-btn" data-prompt="In what year was the creator of Python born, and what is the square of that year?">
-            Multi-Hop Wiki
+          <button type="button" class="preset-card" data-prompt="In what year was the creator of Python born, and what is the square of that year?">
+            <span class="preset-title">Multi-Hop Wiki</span>
+            <span class="preset-sub">Wikipedia + Math</span>
           </button>
-          <button type="button" class="chip-btn" data-prompt="How many days are there between 2024-01-15 and 2025-03-01 (exclusive of start date, inclusive of end date)?">
-            Date Math
+          <button type="button" class="preset-card" data-prompt="How many days are there between 2024-01-15 and 2025-03-01 (exclusive of start date, inclusive of end date)?">
+            <span class="preset-title">Date Calculation</span>
+            <span class="preset-sub">Exact date math</span>
           </button>
-          <button type="button" class="chip-btn" data-prompt="Search my indexed local documents and summarize the main technical architecture.">
-            Query Local RAG
+          <button type="button" class="preset-card" data-prompt="Search my indexed local documents and summarize the main technical architecture.">
+            <span class="preset-title">Query Local RAG</span>
+            <span class="preset-sub">HF + FAISS index</span>
           </button>
         </div>
 
@@ -126,7 +100,7 @@
           <div class="field">
             <label for="question-input">Question or Multi-Step Task</label>
             <span id="question-hint" class="field-hint">
-              Press Ctrl+Enter to run. Attach a CSV, Excel, PDF, Image, or Audio file if needed.
+              Enter a prompt and optionally attach CSV, Excel, PDF, Image, or Audio files.
             </span>
             <textarea
               id="question-input"
@@ -139,8 +113,16 @@
           </div>
 
           <div class="field">
-            <label for="file-input">Optional Task File</label>
+            <label for="file-input">Attachment (Optional)</label>
             <div id="dropzone" class="dropzone">
+              <div class="dropzone-prompt">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span>Drop a file here or choose from disk</span>
+              </div>
               <input
                 id="file-input"
                 name="file"
@@ -156,64 +138,135 @@
             </div>
           </div>
 
-          <div class="options-row">
+          <div class="settings-grid">
             <label class="checkbox-label">
               <input id="exact-mode-input" type="checkbox" checked>
               <span>GAIA Exact-Answer Mode</span>
             </label>
 
             <div class="thread-field">
-              <label for="thread-id-input">SQLite Thread ID</label>
+              <label for="thread-id-input">Thread ID</label>
               <input id="thread-id-input" type="text" value="web-session-1">
             </div>
           </div>
 
-          <div class="actions-row">
-            <button id="run-btn" type="submit" class="btn primary">
-              Run Agent
+          <div class="actions-stack">
+            <button id="run-btn" type="submit" class="btn primary full">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              <span>Run Agent</span>
             </button>
-            <button id="gaia-random-btn" type="button" class="btn secondary">
-              Load Random GAIA Level 1
+            <button id="gaia-random-btn" type="button" class="btn secondary full">
+              Load Random GAIA Level 1 Task
             </button>
           </div>
         </form>
-
-        <section class="eval-mini" aria-labelledby="eval-heading">
-          <div class="eval-head">
-            <h3 id="eval-heading">Latest Saved Benchmark</h3>
-            <span id="eval-source-badge" class="muted-text">No run loaded</span>
-          </div>
-          <div id="eval-stats" class="eval-stats">
-            <span class="muted-text">Run <code>python eval.py --source local</code> to record benchmark scores.</span>
-          </div>
-        </section>
       </section>
 
-      <section class="card output-card" aria-labelledby="output-heading">
-        <div class="section-head">
-          <h2 id="output-heading">Final Answer &amp; Live Trace</h2>
-          <span id="run-status" class="run-status" aria-live="polite">Ready</span>
+      <section class="panel" aria-labelledby="eval-heading">
+        <div class="panel-head">
+          <h2 id="eval-heading">Latest Saved Benchmark</h2>
+          <span id="eval-source-badge" class="muted-text">Not run</span>
+        </div>
+        <div id="eval-stats" class="eval-grid">
+          <p class="muted-text">Run <code>python eval.py --source local</code> to record accuracy and latency metrics.</p>
+        </div>
+      </section>
+    </aside>
+
+    <section class="stage" aria-label="Live graph execution and outputs">
+      <section class="panel canvas-panel" aria-labelledby="pipeline-heading">
+        <div class="panel-head">
+          <div class="stage-title-group">
+            <h2 id="pipeline-heading">LangGraph Pipeline</h2>
+            <div id="live-activity" class="live-activity" data-running="false" aria-live="polite">
+              <progress id="run-spinner" class="loading-spinner" aria-label="Agent running"></progress>
+              <span id="run-status" class="status-text">Ready</span>
+              <span id="live-timer" class="timer-badge">0.0s</span>
+            </div>
+          </div>
+          <div class="telemetry-row">
+            <span class="metric-box">Steps <strong id="metric-steps">0</strong></span>
+            <span class="metric-box">Tools <strong id="metric-tools">0</strong></span>
+            <span class="metric-box">Final <strong id="metric-latency">--</strong></span>
+          </div>
         </div>
 
-        <div class="answer-box">
-          <div class="answer-head">
-            <span class="answer-label">Final Answer</span>
+        <ol class="pipeline-track" aria-label="Agent graph nodes">
+          <li id="node-planner" class="pipeline-node" data-state="idle">
+            <div class="node-top">
+              <span class="node-step">1</span>
+              <span class="node-title">Planner</span>
+              <span class="node-badge">Idle</span>
+            </div>
+            <span class="node-desc">Pydantic TaskPlan</span>
+          </li>
+          <li class="pipeline-arrow" aria-hidden="true">&rarr;</li>
+          <li id="node-executor" class="pipeline-node" data-state="idle">
+            <div class="node-top">
+              <span class="node-step">2</span>
+              <span class="node-title">Executor</span>
+              <span class="node-badge">Idle</span>
+            </div>
+            <span class="node-desc">Gemini Tool Loop</span>
+          </li>
+          <li class="pipeline-arrow" aria-hidden="true">&rlarr;</li>
+          <li id="node-tools" class="pipeline-node" data-state="idle">
+            <div class="node-top">
+              <span class="node-step">3</span>
+              <span class="node-title">Tools</span>
+              <span class="node-badge">Idle</span>
+            </div>
+            <span class="node-desc">Search / Code / RAG</span>
+          </li>
+          <li class="pipeline-arrow" aria-hidden="true">&rarr;</li>
+          <li id="node-verifier" class="pipeline-node" data-state="idle">
+            <div class="node-top">
+              <span class="node-step">4</span>
+              <span class="node-title">Verifier</span>
+              <span class="node-badge">Idle</span>
+            </div>
+            <span class="node-desc">Exact-Match Output</span>
+          </li>
+        </ol>
+
+        <div class="tool-bar" aria-label="Available agent tools">
+          <span class="tool-bar-label">Tools:</span>
+          <div class="tool-pills">
+            <span class="tool-pill" data-tool="web_search">web_search</span>
+            <span class="tool-pill" data-tool="fetch_webpage">fetch_webpage</span>
+            <span class="tool-pill" data-tool="wikipedia_lookup">wikipedia_lookup</span>
+            <span class="tool-pill" data-tool="semantic_doc_search">semantic_doc_search</span>
+            <span class="tool-pill" data-tool="python_sandbox">python_sandbox</span>
+            <span class="tool-pill" data-tool="inspect_local_file">inspect_local_file</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel answer-panel" aria-labelledby="answer-heading">
+        <div class="panel-head">
+          <h2 id="answer-heading">Final Answer</h2>
+          <div class="answer-actions">
+            <span id="thread-badge" class="muted-text">Thread: web-session-1</span>
             <button id="copy-answer-btn" type="button" class="btn-inline" disabled>
               Copy
             </button>
           </div>
-          <pre id="final-answer" role="region" aria-label="Final answer output" tabindex="0">Waiting for task execution...</pre>
         </div>
+        <pre id="final-answer" class="answer-output" role="region" aria-label="Final answer output" tabindex="0">Waiting for task execution...</pre>
+      </section>
 
-        <div class="trace-header">
-          <h3>Execution Timeline</h3>
-          <span id="thread-badge" class="muted-text">Thread: web-session-1</span>
+      <section class="panel trace-panel" aria-labelledby="trace-heading">
+        <div class="panel-head">
+          <h2 id="trace-heading">Execution Timeline</h2>
+          <span class="muted-text">Live SSE node stream</span>
         </div>
         <div id="trace-feed" class="trace-feed" aria-live="polite">
-          <p class="empty-trace">Node updates, tool arguments, and outputs will stream here in real time.</p>
+          <p class="empty-trace">Submit a prompt or load a GAIA Level 1 question to watch each LangGraph step execute.</p>
         </div>
       </section>
-    </div>
+    </section>
   </main>
 
   <dialog id="rag-dialog" closedby="any" aria-labelledby="rag-dialog-title">
@@ -245,7 +298,7 @@
   <footer class="footer">
     <div class="footer-inner">
       <span id="host-badge">Host: 127.0.0.1:7860</span>
-      <nav class="footer-links" aria-label="Legal">
+      <nav class="footer-links" aria-label="Legal and repository links">
         <a href="/privacy">Privacy Policy</a>
         <a href="/terms">Terms &amp; Conditions</a>
         <a href="https://github.com/sathvikkk-19/gaia-langgraph-agent" target="_blank" rel="noopener noreferrer">GitHub</a>
