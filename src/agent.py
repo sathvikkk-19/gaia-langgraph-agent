@@ -69,15 +69,16 @@ class AgentRunResult:
     trace_log: str
 
 
-def _build_llm(temperature: float = 0.0) -> ChatGoogleGenerativeAI:
+def _build_llm(model_name: str | None = None) -> ChatGoogleGenerativeAI:
     if not settings.google_api_key:
         raise RuntimeError(
             "GOOGLE_API_KEY is missing. Copy .env.example to .env and set your Gemini API key."
         )
     return ChatGoogleGenerativeAI(
-        model=settings.gemini_model,
+        model=model_name or settings.gemini_model,
         google_api_key=settings.google_api_key,
-        temperature=temperature,
+        max_retries=2,
+        timeout=30,
     )
 
 
@@ -102,8 +103,17 @@ def build_agent_graph(
 ):
     """Compile the Plan -> Execute <-> Tools -> Verify LangGraph workflow."""
     settings.ensure_dirs()
-    model = llm or _build_llm(temperature=0.0)
-    model_with_tools = model.bind_tools(ALL_TOOLS)
+    if llm is None:
+        model = _build_llm()
+        fallback = _build_llm(settings.gemini_fallback_model)
+        model_with_tools = model.bind_tools(ALL_TOOLS).with_fallbacks(
+            [fallback.bind_tools(ALL_TOOLS)]
+        )
+        verifier_model = model.with_fallbacks([fallback])
+    else:
+        model = llm
+        model_with_tools = model.bind_tools(ALL_TOOLS)
+        verifier_model = model
 
     if checkpointer is None:
         conn = sqlite3.connect(str(settings.checkpoint_db), check_same_thread=False)
@@ -177,7 +187,7 @@ def build_agent_graph(
             f"Agent Research Output:\n{draft}\n\n"
             "Extract the exact final answer string:"
         )
-        verified_msg = model.invoke(
+        verified_msg = verifier_model.invoke(
             [
                 SystemMessage(content=VERIFIER_EXACT_PROMPT),
                 HumanMessage(content=verify_prompt),
