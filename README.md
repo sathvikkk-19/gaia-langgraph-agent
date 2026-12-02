@@ -56,6 +56,7 @@ flowchart LR
    python server.py
    ```
    Open `http://127.0.0.1:7860` in your browser. *(Or run `python app.py` for the Gradio UI.)*
+   - Includes `/privacy` (Privacy Policy), `/terms` (Terms & Conditions), `/favicon.ico`, and optional `CUSTOM_DOMAIN` host configuration in `.env`.
 
 5. **Run the automated evaluation harness**
    ```bash

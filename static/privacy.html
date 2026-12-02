@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <title>Privacy Policy | LangGraph Multi-Agent Task Solver</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">LG</span>
+        <div>
+          <h1>Privacy Policy</h1>
+          <p class="subtitle">LangGraph Multi-Agent Task Solver</p>
+        </div>
+      </div>
+      <nav class="topbar-actions" aria-label="Navigation">
+        <a href="/" class="btn secondary">Back to Solver</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="card doc-card">
+      <p class="muted-text">Last updated: December 2, 2026</p>
+
+      <h2>1. Local-First Data Handling</h2>
+      <p>
+        This application runs on your own host or configured custom domain. Conversation checkpoints
+        are stored locally in <code>data/agent_checkpoints.sqlite</code>, uploaded documents are
+        indexed locally in <code>data/faiss_index</code>, and task attachments are saved under
+        <code>data/downloads</code>.
+      </p>
+
+      <h2>2. External API Requests</h2>
+      <ul>
+        <li>
+          <strong>Google Gemini API:</strong> Prompts, tool summaries, and multimodal files sent to
+          <code>inspect_local_file</code> are transmitted to Google Gemini using the API key you configure
+          in <code>.env</code>.
+        </li>
+        <li>
+          <strong>Web &amp; Knowledge Tools:</strong> When invoked by the agent, search queries or URLs are
+          sent to DuckDuckGo, Wikipedia, or the target webpage, and GAIA sample tasks are fetched from the
+          public Hugging Face scoring space.
+        </li>
+      </ul>
+
+      <h2>3. Tracking, Cookies, and Analytics</h2>
+      <p>
+        This application does not include advertising, third-party analytics trackers, or user profiling.
+        Only an optional <code>color-scheme</code> key is stored in browser <code>localStorage</code>
+        when you toggle between light and dark themes.
+      </p>
+
+      <h2>4. Deleting Your Local Data</h2>
+      <p>
+        You can clear the FAISS vector store anytime from the Knowledge Base dialog, or delete the
+        <code>data/</code> directory to remove all local checkpoints and downloaded files.
+      </p>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>LangGraph Multi-Agent Task Solver</span>
+      <nav class="footer-links" aria-label="Legal">
+        <a href="/">Solver</a>
+        <a href="/terms">Terms &amp; Conditions</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -20,6 +20,9 @@ class Settings:
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     gemini_fallback_model: str = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.1-flash-lite")
     hf_embedding_model: str = os.getenv("HF_EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5")
+    app_host: str = os.getenv("APP_HOST", "127.0.0.1")
+    app_port: int = int(os.getenv("APP_PORT", "7860"))
+    custom_domain: str = os.getenv("CUSTOM_DOMAIN", "").strip()
     data_dir: Path = PROJECT_ROOT / "data"
     checkpoint_db: Path = PROJECT_ROOT / "data" / "agent_checkpoints.sqlite"
     faiss_dir: Path = PROJECT_ROOT / "data" / "faiss_index"

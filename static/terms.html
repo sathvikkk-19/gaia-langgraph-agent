@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <title>Terms &amp; Conditions | LangGraph Multi-Agent Task Solver</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">LG</span>
+        <div>
+          <h1>Terms &amp; Conditions</h1>
+          <p class="subtitle">LangGraph Multi-Agent Task Solver</p>
+        </div>
+      </div>
+      <nav class="topbar-actions" aria-label="Navigation">
+        <a href="/" class="btn secondary">Back to Solver</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="card doc-card">
+      <p class="muted-text">Last updated: December 2, 2026</p>
+
+      <h2>1. Purpose &amp; Scope</h2>
+      <p>
+        This software is an open-source technical demonstration and research evaluation tool for
+        multi-step reasoning, local retrieval-augmented generation, and automated benchmarking.
+      </p>
+
+      <h2>2. User Responsibilities</h2>
+      <ul>
+        <li>
+          You are responsible for keeping your <code>GOOGLE_API_KEY</code> and <code>.env</code> file
+          private and within the usage terms of your API provider.
+        </li>
+        <li>
+          Do not upload confidential, regulated, or unauthorized third-party data if external LLM APIs
+          are enabled.
+        </li>
+        <li>
+          The <code>python_sandbox</code> tool executes generated Python snippets in a local subprocess
+          with an 8-second timeout; run the service in an isolated environment if exposed beyond
+          <code>localhost</code>.
+        </li>
+      </ul>
+
+      <h2>3. Output Accuracy &amp; Warranty</h2>
+      <p>
+        Agent answers, web snippets, and tool outputs are provided on an "as-is" basis without warranty
+        of completeness or accuracy. Always verify critical calculations or factual claims before relying
+        on them in production workflows.
+      </p>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>LangGraph Multi-Agent Task Solver</span>
+      <nav class="footer-links" aria-label="Legal">
+        <a href="/">Solver</a>
+        <a href="/privacy">Privacy Policy</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

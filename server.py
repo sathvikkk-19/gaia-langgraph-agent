@@ -11,6 +11,7 @@ import httpx
 import uvicorn
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.concurrency import iterate_in_threadpool
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -24,6 +25,12 @@ app = FastAPI(
     title="LangGraph Multi-Agent Task Solver (Mini-GAIA)",
     version="0.2.0",
 )
+
+if settings.custom_domain:
+    app.add_middleware(
+        TrustedHostMiddleware,
+        allowed_hosts=[settings.custom_domain, "localhost", "127.0.0.1", "testserver"],
+    )
 
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -42,6 +49,24 @@ async def serve_index() -> FileResponse:
     return FileResponse(index_path)
 
 
+@app.get("/privacy")
+async def serve_privacy() -> FileResponse:
+    """Serve the Privacy Policy page."""
+    return FileResponse(STATIC_DIR / "privacy.html")
+
+
+@app.get("/terms")
+async def serve_terms() -> FileResponse:
+    """Serve the Terms and Conditions page."""
+    return FileResponse(STATIC_DIR / "terms.html")
+
+
+@app.get("/favicon.ico")
+async def serve_favicon() -> FileResponse:
+    """Serve the application favicon."""
+    return FileResponse(STATIC_DIR / "favicon.svg", media_type="image/svg+xml")
+
+
 @app.get("/api/health")
 async def health() -> dict:
     """Return active model and runtime configuration."""
@@ -50,6 +75,7 @@ async def health() -> dict:
         "gemini_model": settings.gemini_model,
         "fallback_model": settings.gemini_fallback_model,
         "hf_embedding_model": settings.hf_embedding_model,
+        "custom_domain": settings.custom_domain,
         "api_key_configured": bool(settings.google_api_key)
         and settings.google_api_key != "your_gemini_api_key_here",
     }
@@ -177,4 +203,4 @@ async def latest_eval() -> dict:
 
 if __name__ == "__main__":
     settings.ensure_dirs()
-    uvicorn.run("server:app", host="127.0.0.1", port=7860, reload=False)
+    uvicorn.run("server:app", host=settings.app_host, port=settings.app_port, reload=False)

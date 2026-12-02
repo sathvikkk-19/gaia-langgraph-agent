@@ -34,6 +34,7 @@ const els = {
   metricLatency: document.getElementById("metric-latency"),
   evalSourceBadge: document.getElementById("eval-source-badge"),
   evalStats: document.getElementById("eval-stats"),
+  hostBadge: document.getElementById("host-badge"),
 };
 
 let serverAttachedPath = "";
@@ -150,6 +151,9 @@ async function loadHealthAndEval() {
       const data = await res.json();
       const keyState = data.api_key_configured ? "Ready" : "Key Missing";
       els.modelPill.textContent = `${data.gemini_model} (${keyState})`;
+      if (els.hostBadge && data.custom_domain) {
+        els.hostBadge.textContent = `Domain: ${data.custom_domain}`;
+      }
     }
   } catch (_) {
     els.modelPill.textContent = "Server offline";

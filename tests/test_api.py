@@ -20,6 +20,19 @@ def test_index_and_health_endpoints() -> None:
     assert body["status"] == "ok"
     assert "gemini_model" in body
     assert "hf_embedding_model" in body
+    assert "custom_domain" in body
+
+    privacy = client.get("/privacy")
+    assert privacy.status_code == 200
+    assert "Privacy Policy" in privacy.text
+
+    terms = client.get("/terms")
+    assert terms.status_code == 200
+    assert "Terms" in terms.text
+
+    favicon = client.get("/favicon.ico")
+    assert favicon.status_code == 200
+    assert "<svg" in favicon.text
 
 
 def test_solve_stream_sse_events(monkeypatch) -> None:

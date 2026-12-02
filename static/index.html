@@ -13,6 +13,8 @@
     } catch (_) {}
   </script>
   <title>LangGraph Multi-Agent Task Solver | Mini-GAIA</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -241,7 +243,14 @@
   </dialog>
 
   <footer class="footer">
-    <p>Localhost Deployment &bull; LangGraph + Google Gemini + Hugging Face + FAISS + SQLite</p>
+    <div class="footer-inner">
+      <span id="host-badge">Host: 127.0.0.1:7860</span>
+      <nav class="footer-links" aria-label="Legal">
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="https://github.com/sathvikkk-19/gaia-langgraph-agent" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
   </footer>
 
   <script src="/static/app.js"></script>
