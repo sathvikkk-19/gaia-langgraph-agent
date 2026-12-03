@@ -127,32 +127,22 @@ function updateAttachmentDisplay(name) {
 
 function initThemeToggle() {
   const meta = document.querySelector('meta[name="color-scheme"]');
-  const mq = window.matchMedia("(prefers-color-scheme: dark)");
 
   function getRenderedScheme() {
-    if (meta.content === "dark" || meta.content === "light") return meta.content;
-    return mq.matches ? "dark" : "light";
+    return meta.content === "light" ? "light" : "dark";
   }
 
   els.themeToggleBtn.addEventListener("click", () => {
     const target = getRenderedScheme() === "dark" ? "light" : "dark";
-    const system = mq.matches ? "dark" : "light";
     try {
-      if (target === system) {
-        localStorage.removeItem("color-scheme");
-        meta.content = "light dark";
-      } else {
-        localStorage.setItem("color-scheme", target);
-        meta.content = target;
-      }
-    } catch (_) {
-      meta.content = target;
-    }
+      localStorage.setItem("color-scheme", target);
+    } catch (_) {}
+    meta.content = target;
   });
 
   window.addEventListener("storage", (e) => {
     if (e.key === "color-scheme") {
-      meta.content = e.newValue === "dark" || e.newValue === "light" ? e.newValue : "light dark";
+      meta.content = e.newValue === "light" ? "light" : "dark";
     }
   });
 }

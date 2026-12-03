@@ -162,26 +162,26 @@ void main() {
 
   const isDarkTheme = () => {
     const meta = document.querySelector('meta[name="color-scheme"]');
-    if (meta?.content === "dark") return true;
     if (meta?.content === "light") return false;
-    return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
+    if (meta?.content === "dark") return true;
+    return true;
   };
 
   const getThemePalette = () => {
     if (isDarkTheme()) {
       return {
-        lineColor: "#FF806A",
-        baseColor: "#A52E36",
-        idleIntensity: 0.62,
-        hoverIntensity: 0.95,
-        glow: 0.9,
+        lineColor: "#ff6b35",
+        baseColor: "#2563eb",
+        idleIntensity: 0.65,
+        hoverIntensity: 0.98,
+        glow: 0.95,
       };
     }
     return {
-      lineColor: "#E25454",
-      baseColor: "#FFB29D",
+      lineColor: "#ea580c",
+      baseColor: "#3b82f6",
       idleIntensity: 0.52,
-      hoverIntensity: 0.85,
+      hoverIntensity: 0.88,
       glow: 0.55,
     };
   };
