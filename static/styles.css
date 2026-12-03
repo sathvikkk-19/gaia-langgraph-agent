@@ -292,6 +292,7 @@
   }
 
   .panel, .card {
+    position: relative;
     background: var(--surface-glass);
     backdrop-filter: blur(14px);
     border: 1px solid var(--border);
@@ -303,6 +304,15 @@
     box-shadow:
       inset 0 1px 0 color-mix(in srgb, var(--coral-50) 14%, transparent),
       0 10px 26px rgb(27 7 11 / 0.14);
+  }
+
+  .specular-card__light {
+    position: absolute;
+    inset: -24px;
+    inline-size: calc(100% + 48px);
+    block-size: calc(100% + 48px);
+    pointer-events: none;
+    z-index: 2;
   }
 
   .answer-panel {

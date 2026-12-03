@@ -96,7 +96,7 @@
 
   <main id="main-content" class="workbench" tabindex="-1">
     <aside class="rail" aria-label="Task composer and benchmark summary">
-      <section class="panel" aria-labelledby="composer-heading">
+      <section class="panel" data-specular="true" aria-labelledby="composer-heading">
         <div class="panel-head">
           <h2 id="composer-heading">Task Composer</h2>
           <span class="kbd-hint">Ctrl+Enter</span>
@@ -218,7 +218,7 @@
         </form>
       </section>
 
-      <section class="panel" aria-labelledby="eval-heading">
+      <section class="panel" data-specular="true" aria-labelledby="eval-heading">
         <div class="panel-head">
           <h2 id="eval-heading">Latest Saved Benchmark</h2>
           <span id="eval-source-badge" class="muted-text">Not run</span>
@@ -230,7 +230,7 @@
     </aside>
 
     <section class="stage" aria-label="Live graph execution and outputs">
-      <section class="panel canvas-panel" aria-labelledby="pipeline-heading">
+      <section class="panel canvas-panel" data-specular="true" aria-labelledby="pipeline-heading">
         <div class="panel-head">
           <div class="stage-title-group">
             <h2 id="pipeline-heading">LangGraph Pipeline</h2>
@@ -298,7 +298,7 @@
         </div>
       </section>
 
-      <section class="panel answer-panel" aria-labelledby="answer-heading">
+      <section class="panel answer-panel" data-specular="true" aria-labelledby="answer-heading">
         <div class="panel-head">
           <h2 id="answer-heading">Final Answer</h2>
           <div class="answer-actions">
@@ -311,7 +311,7 @@
         <pre id="final-answer" class="answer-output" role="region" aria-label="Final answer output" tabindex="0">Waiting for task execution...</pre>
       </section>
 
-      <section class="panel trace-panel" aria-labelledby="trace-heading">
+      <section class="panel trace-panel" data-specular="true" aria-labelledby="trace-heading">
         <div class="panel-head">
           <h2 id="trace-heading">Execution Timeline</h2>
           <span class="muted-text">Live SSE node stream</span>
@@ -359,6 +359,7 @@
     </div>
   </footer>
 
+  <script src="/static/specular.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

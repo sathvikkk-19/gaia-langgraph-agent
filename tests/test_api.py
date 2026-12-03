@@ -38,6 +38,10 @@ def test_index_and_health_endpoints() -> None:
     assert favicon.status_code == 200
     assert "<svg" in favicon.text
 
+    specular = client.get("/static/specular.js")
+    assert specular.status_code == 200
+    assert "webgl2" in specular.text
+
 
 def test_solve_stream_sse_events(monkeypatch) -> None:
     def fake_stream_task_events(**_kwargs):
